@@ -7,12 +7,14 @@ import org.uppaal.declarations.SystemDeclarations;
 import org.uppaal.declarations.TypeDeclaration;
 import org.uppaal.declarations.TypedElementContainer;
 import org.uppaal.declarations.util.DeclarationsSwitch;
+import org.uppaal.expressions.CallExpression;
 import org.uppaal.expressions.DataPrefixExpression;
-import org.uppaal.expressions.FunctionCallExpression;
 import org.uppaal.expressions.IdentifierExpression;
 import org.uppaal.expressions.QuantificationExpression;
 import org.uppaal.expressions.ScopedIdentifierExpression;
 import org.uppaal.expressions.util.ExpressionsSwitch;
+import org.uppaal.queries.QueryDescription;
+import org.uppaal.queries.util.QueriesSwitch;
 import org.uppaal.statements.Block;
 import org.uppaal.statements.Iteration;
 import org.uppaal.statements.util.StatementsSwitch;
@@ -97,8 +99,15 @@ public class UppaalScopingSwitch<T> extends ComposedSwitch<T> {
 		}
 		
 		@Override
-		public T caseFunctionCallExpression(FunctionCallExpression expression) {
+		public T caseCallExpression(CallExpression expression) {
 			return handleCase(expression);
+		}
+	};
+	
+	private final QueriesSwitch<T> queriesSwitch = new QueriesSwitch<>() {
+		@Override
+		public T caseQueryDescription(QueryDescription queryDescription) {
+			return handleCase(queryDescription);
 		}
 	};
 	
@@ -108,6 +117,7 @@ public class UppaalScopingSwitch<T> extends ComposedSwitch<T> {
 		addSwitch(statementsSwitch);
 		addSwitch(declarationsSwitch);
 		addSwitch(expressionSwitch);
+		addSwitch(queriesSwitch);
 	}
 	
 	public T handleCase(Iteration iteration) {
@@ -162,7 +172,11 @@ public class UppaalScopingSwitch<T> extends ComposedSwitch<T> {
 		return defaultCase(expression);
 	}
 
-	public T handleCase(FunctionCallExpression expression) {
+	public T handleCase(CallExpression expression) {
 		return defaultCase(expression);
+	}
+	
+	public T handleCase(QueryDescription queryDescription) {
+		return defaultCase(queryDescription);
 	}
 }

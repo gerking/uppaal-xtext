@@ -27,48 +27,42 @@ NTA returns uppaal::NTA hidden(WS):
 		'<?xml version="1.0" encoding="utf-8"?>' |
 		"<?xml version='1.0' encoding='utf-8'?>"
 	)
-    (
-        // Accept both versions at the same time for the moment.
-        // As long, as no tag-semantics change ,this should be fine.
-        // This, however, assumes that a document of version flat-1_1 doesn't ever have any nodes which belong to the newer version
-        "<!DOCTYPE nta PUBLIC '-//Uppaal Team//DTD Flat System 1.1//EN' 'http://www.it.uu.se/research/group/darts/uppaal/flat-1_1.dtd'>" |
-        "<!DOCTYPE nta PUBLIC '-//Uppaal Team//DTD Flat System 1.1//EN' 'http://www.it.uu.se/research/group/darts/uppaal/flat-1_2.dtd'>"
-    )
+    DTD // Parse the document type definition.
 	'<nta' '>'
 
 	// Imports are not used by UPPAAL currently (at least in 2004).
 	// Source: https://groups.yahoo.com/neo/groups/uppaal/conversations/messages/546
-	('<imports' '>' ANY_TOKEN_BUT_XML_CLOSE* '</' 'imports' '>')*
+	('<imports' '>' ANY_TOKEN_BUT_XML_CLOSE* '</imports' '>')*
 
 	// Parse the global declarations.
-	('<declaration' '>' globalDeclarations=GlobalDeclarations '</' 'declaration' '>')?
+	('<declaration' '>' globalDeclarations=GlobalDeclarations '</declaration' '>')?
 
 	// Parse all the templates.
-	('<template' '>' template+=Template '</' 'template' '>')+
+	('<template' '>' template+=Template '</template' '>')+
 
 	// Instantiation is not used by UPPAAL anymore.
 	// TODO Support it either way for old files.
-	('<instantiation' '>' ANY_TOKEN_BUT_XML_CLOSE* '</' 'instantiation' '>')?
+	('<instantiation' '>' ANY_TOKEN_BUT_XML_CLOSE* '</instantiation' '>')?
 
 	// Parse the system declarations.
-	'<system' '>' systemDeclarations=SystemDeclarations '</' 'system' '>'
+	'<system' '>' systemDeclarations=SystemDeclarations '</system' '>'
 
 	// Parse the query declarations.
-	('<queries' '>' (queries+=UppaalQuery)* '</' 'queries' '>')?
+	('<queries' '>' (queries+=UppaalQuery)* '</queries' '>')?
 
-	'</' 'nta' '>'
+	'</nta' '>'
 ;
-
+		
 Template returns templates::Template hidden(WS):
 // The name of the template might have x- and y-coordinates for some reason, they must be skipped.
-	'<name' (('x' '=' STRING)? & ('y' '=' STRING)?) '>' name=ID '</' 'name' '>'
+	'<name' (('x' '=' STRING)? & ('y' '=' STRING)?) '>' name=ID '</name' '>'
 	// Template parameters.
 	('<parameter' '>'
 	(parameter+=ParameterContainer
 	(',' parameter+=ParameterContainer)*)?
-	'</' 'parameter' '>')?
+	'</parameter' '>')?
 	// Local declarations.
-	('<declaration' '>' declarations=LocalDeclarations '</' 'declaration' '>')?
+	('<declaration' '>' declarations=LocalDeclarations '</declaration' '>')?
 	// Get all the locations.
 	(location+=Location)+
 	// Reference the initial location.
@@ -86,28 +80,28 @@ Location returns templates::Location hidden(WS):
 	// Get the name of the location.
 	('<name'
 	// Discard name location as there is no field for this.
-	(('x' '=' STRING)? & ('y' '=' STRING)?) '>' name=ID '</' 'name' '>')?
+	(('x' '=' STRING)? & ('y' '=' STRING)?) '>' name=ID '</name' '>')?
 	// Parse the labels.
 	(('<label' 'kind' '=' '"comments"'
 	(('x' '=' STRING)? & ('y' '=' STRING)? & ('color' '=' STRING)?)
 	'>'
 	comment=CommentLabel
-	'</' 'label' '>')? &
+	'</label' '>')? &
 	('<label' 'kind' '=' '"invariant"'
 	(('x' '=' STRING)? & ('y' '=' STRING)? & ('color' '=' STRING)?)
 	'>'
 	invariant=Expression
-	'</' 'label' '>')?)
+	'</label' '>')?)
 	// Check whether it is an urgent or committed location.
 	locationTimeKind=LocationKind?
-	'</' 'location' '>'));
+	'</location' '>'));
 
 enum LocationKind returns templates::LocationKind:
 	URGENT='<urgent/>' | COMMITED='<committed/>';
 
 Edge returns templates::Edge hidden(WS):
 // Again skip the coordinates.
-	'<transition' (('x' '=' STRING)? & ('y' '=' STRING)? & ('color' '=' colorCode=STRING)?) '>'
+	'<transition' (('x' '=' STRING)? & ('y' '=' STRING)? & ('id' '=' id=STRING)? & ('color' '=' colorCode=STRING)?) '>'
 	// Source...
 	'<source' 'ref' '=' source=[templates::Location|STRING] '/>'
 	// Target...
@@ -117,31 +111,31 @@ Edge returns templates::Edge hidden(WS):
 	(('x' '=' STRING)? & ('y' '=' STRING)? & ('color' '=' STRING)?)
 	'>'
 	comment=CommentLabel
-	'</' 'label' '>')? &
+	'</label' '>')? &
 	('<label' 'kind' '=' '"synchronisation"'
 	(('x' '=' STRING)? & ('y' '=' STRING)? & ('color' '=' STRING)?)
 	'>'
 	synchronization=SynchronizationLabel
-	'</' 'label' '>')? &
+	'</label' '>')? &
 	('<label' 'kind' '=' '"guard"'
 	(('x' '=' STRING)? & ('y' '=' STRING)? & ('color' '=' STRING)?)
 	'>'
 	guard=Expression
-	'</' 'label' '>')? &
+	'</label' '>')? &
 	('<label' 'kind' '=' '"assignment"'
 	(('x' '=' STRING)? & ('y' '=' STRING)? & ('color' '=' STRING)?)
 	'>'
 	update+=Expression (',' update+=Expression)*
-	'</' 'label' '>')? &
+	'</label' '>')? &
 	('<label' 'kind' '=' '"select"'
 	(('x' '=' STRING)? & ('y' '=' STRING)? & ('color' '=' STRING)?)
 	'>'
 	selection+=Selection (',' selection+=Selection)*
-	'</' 'label' '>')?)
+	'</label' '>')?)
 	// Get the nails/bendPoints.
 	('<nail' bendPoint+=Point '/>')*
 	// Close the tag.
-	'</' 'transition' '>';
+	'</transition' '>';
 
 CommentLabel returns ecore::EString hidden(WS):
 	ANY_TOKEN_BUT_XML_CLOSE*;
@@ -576,18 +570,12 @@ NegationExpression_Alternative returns expressions::Expression:
 
 // Increment/Decrement Expression (++,--, pre and post)
 // (unary, right-recursive)
-// "Hack": Two enums need to be set by one token, e.g. Operator.INCREMENT
-// and Position.PRE for ++variable. This is not that easy, so the ++ was
-// split up so each enum consumes one +. This leads to the need of splitting
-// up all possible cases into separate rules.
 IncrementDecrementExpression returns expressions::Expression:
 	PreIncrementDecrementExpression;
 
 PreIncrementDecrementExpression returns expressions::Expression:
-	PostIncrementDecrementExpression | ({expressions::IncrementDecrementExpression}
-	((//		position=PreIncrementPosition
-	operator=IncrementOperator) | (//		position=PreDecrementPosition
-	operator=DecrementOperator))
+	PostIncrementDecrementExpression | ({expressions::PreIncrementDecrementExpression}
+	(operator=IncrementDecrementOperator)
 	expression=PreIncrementDecrementExpression);
 
 PostIncrementDecrementExpression returns expressions::Expression:
@@ -596,28 +584,11 @@ PostIncrementDecrementExpression returns expressions::Expression:
 	// (a++)+b and a+(++b)
 	// As UPPAAL uses the former way a syntactic predicate ensures the
 	// higher precedence of the post-expression.
-	=>({expressions::IncrementDecrementExpression.expression=current}
-	((//			position=PostIncrementPosition
-	operator=IncrementOperator) | (//			position=PostDecrementPosition
-	operator=DecrementOperator)))*;
+	=>({expressions::PostIncrementDecrementExpression.expression=current}
+	operator=IncrementDecrementOperator)*;
 
-//enum PreIncrementPosition returns expressions::IncrementDecrementPosition:
-//	PRE='+'
-//;
-//enum PreDecrementPosition returns expressions::IncrementDecrementPosition:
-//	PRE='-'
-//;
-//enum PostIncrementPosition returns expressions::IncrementDecrementPosition:
-//	POST='+'
-//;
-//enum PostDecrementPosition returns expressions::IncrementDecrementPosition:
-//	POST='-'
-//;
-enum IncrementOperator returns expressions::IncrementDecrementOperator:
-	INCREMENT='+';
-
-enum DecrementOperator returns expressions::IncrementDecrementOperator:
-	DECREMENT='-';
+enum IncrementDecrementOperator returns expressions::IncrementDecrementOperator:
+	INCREMENT='++' | DECREMENT='--';
 
 // ScopedIdentifier Expression (identifiers with .)
 ScopedIdentifierExpression returns expressions::Expression:
@@ -641,8 +612,8 @@ LiteralExpressionText returns ecore::EString:
 	'true' | 'false' | ('-'? INT);
 
 // Function Calls
-FunctionCallExpression returns expressions::FunctionCallExpression:
-	function=[declarations::Function|UPPAAL_IDENTIFIER]
+FunctionCallExpression returns expressions::CallExpression:
+	callee=[declarations::Function|UPPAAL_IDENTIFIER]
 	'('
 	(argument+=Expression
 	(',' argument+=Expression)*)?
@@ -663,13 +634,13 @@ SimpleIdentifierExpression returns expressions::IdentifierExpression:
 UppaalQuery returns queries::QueryDescription hidden(WS):
 	{queries::QueryDescription}
 	'<query' '>'
-	'<formula' '>'
+	('<formula' '>'
 	formula=AnyQuery? // TODO: make identifiers resolvable
-	'</' 'formula' '>'
+	'</formula' '>' | '<formula' '/>')
 //		'<comment>' // see below
-	comment=QUERY_COMMENT
-//		'</' 'comment' '>'
-	'</' 'query' '>';
+	comment=(QUERY_COMMENT | EMPTY_QUERY_COMMENT)
+//		'</comment' '>'
+	'</query' '>';
 
 // The comments in the query section are not recognized as comment-section during tokenisation
 // This means, that a string-token is generated when a ' or " is present.
@@ -678,7 +649,11 @@ UppaalQuery returns queries::QueryDescription hidden(WS):
 // Ideally, tokens could be generated depending on context as well, but this doesn't seem to be the case
 // This is, what forces ID to be a non-terminal rule as well...
 terminal QUERY_COMMENT:
-	'<comment>'->'</comment>';
+	'<comment' '>'->'</comment' '>';
+	
+terminal EMPTY_QUERY_COMMENT:
+	'<comment' '/>'
+;
 
 //---------------------------------------------------------------------------------------------------------------------------------
 // PROPERTIES / REQUIREMENTS
@@ -970,3 +945,18 @@ terminal WS:
 
 terminal ANY_OTHER:
 	.;
+
+// Accept different versions at the same time for the moment.
+// As long as no tag semantics change, this should be fine.
+// This, however, assumes that a document of a specific version doesn't ever have any nodes which belong to the newer version.
+terminal DTD: "<!DOCTYPE nta PUBLIC '-//Uppaal Team//DTD Flat System " PUBLIC_VERSION "//EN' 'http://www.it.uu.se/research/group/darts/uppaal/flat-" SYSTEM_VERSION ".dtd'>";
+
+// Separate versions for public/system identifiers into two distinct terminals to enable proper serialization
+terminal PUBLIC_VERSION: PUBLIC_VERSION_MAJOR "." PUBLIC_VERSION_MINOR;
+terminal SYSTEM_VERSION: SYSTEM_VERSION_MAJOR "_" SYSTEM_VERSION_MINOR;
+	
+terminal PUBLIC_VERSION_MAJOR: '1';
+terminal PUBLIC_VERSION_MINOR: '1'|'2'|'3'|'4'|'5'|'6'; // Do not use '..' notation to enable the selection of '1' as primary alternative during serialization
+
+terminal SYSTEM_VERSION_MAJOR: '1';
+terminal SYSTEM_VERSION_MINOR: '1'|'2'|'3'|'4'|'5'|'6'; // Do not use '..' notation to enable the selection of '1' as primary alternative during serialization

@@ -4,9 +4,9 @@ import org.eclipse.emf.mwe.utils.StandaloneSetup
 import org.eclipse.xtext.xtext.generator.*
 import org.eclipse.xtext.xtext.generator.model.project.*
 
-var rootPath
-var pluginId
-var modelPluginId
+var rootPath = ".."
+var pluginId = "org.uppaal.xtext"
+var modelPluginId = "org.uppaal.model"
 
 Workflow {
 	bean = StandaloneSetup {
@@ -72,7 +72,7 @@ Workflow {
 			}
 			
 			junitSupport = {
-				junitVersion = "5"
+				junitVersion = "6"
 			}
 		}
 	}
